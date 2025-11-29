@@ -1,0 +1,45 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: HomeScreen(),
+    );
+  }
+}
+
+class HomeScreen extends StatefulWidget {
+  @override
+  _HomeScreenState createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  List<String> tarefas = [];
+
+  void adicionarTarefa() {
+    setState(() {
+      tarefas.add('Tarefa ${tarefas.length + 1}');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Minha Lista de Tarefas')),
+      body: ListView.builder(
+        itemCount: tarefas.length,
+        itemBuilder: (context, index) => ListTile(
+          title: Text(tarefas[index]),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: adicionarTarefa,
+        child: Icon(Icons.add),
+      ),
+    );
+  }
+}
+

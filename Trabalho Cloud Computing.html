@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Acervo de Livros</title>
+
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #00e5ff;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background-color: #111;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: none;
+        }
+
+        input {
+            background-color: #222;
+            color: #fff;
+        }
+
+        button {
+            background-color: #00e5ff;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #00bcd4;
+        }
+
+        ul {
+            background-color: #222;
+            padding: 15px;
+            border-radius: 10px;
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        li {
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #333;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .remove-btn {
+            background-color: red;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: none;
+            font-weight: bold;
+        }
+
+        .remove-btn:hover {
+            background-color: darkred;
+        }
+
+        .search-box {
+            margin-top: 10px;
+        }
+
+        .no-result {
+            text-align: center;
+            color: #aaa;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Acervo de Livros</h1>
+
+    <div class="container">
+
+        <h2>Cadastrar Livro</h2>
+
+        <input type="text" id="titulo" placeholder="Título do livro">
+        <input type="text" id="autor" placeholder="Autor">
+        <button onclick="adicionarLivro()">Adicionar ao Acervo</button>
+
+        <h2>Buscar Livro</h2>
+        <input type="text" id="busca" class="search-box" placeholder="Digite o título para buscar..." oninput="buscarLivro()">
+
+        <h2>Lista de Livros</h2>
+        <ul id="listaLivros"></ul>
+        <p id="mensagem" class="no-result"></p>
+    </div>
+
+    <script>
+        // Carrega o acervo do localStorage, ou começa vazio
+        let acervo = JSON.parse(localStorage.getItem("acervoLivros")) || [];
+
+        // Salva no localStorage
+        function salvarAcervo() {
+            localStorage.setItem("acervoLivros", JSON.stringify(acervo));
+        }
+
+        // Adiciona livro ao array
+        function adicionarLivro() {
+            let titulo = document.getElementById("titulo").value;
+            let autor = document.getElementById("autor").value;
+
+            if (titulo === "" || autor === "") {
+                alert("Por favor, preencha todos os campos!");
+                return;
+            }
+
+            let livro = { titulo, autor };
+            acervo.push(livro);
+
+            salvarAcervo();
+            atualizarLista();
+
+            document.getElementById("titulo").value = "";
+            document.getElementById("autor").value = "";
+        }
+
+        // Remove livro pelo índice
+        function removerLivro(index) {
+            acervo.splice(index, 1);
+            salvarAcervo();
+            atualizarLista();
+        }
+
+        // Atualiza a lista com base no array atual
+        function atualizarLista(filtrados = null) {
+            let lista = document.getElementById("listaLivros");
+            let mensagem = document.getElementById("mensagem");
+
+            lista.innerHTML = "";
+            mensagem.textContent = "";
+
+            let livrosParaMostrar = filtrados || acervo;
+
+            if (livrosParaMostrar.length === 0) {
+                mensagem.textContent = "Nenhum livro encontrado.";
+                return;
+            }
+
+            livrosParaMostrar.forEach((livro, index) => {
+                let item = document.createElement("li");
+
+                item.innerHTML = `
+                    ${livro.titulo} — ${livro.autor}
+                    <button class="remove-btn" onclick="removerLivro(${index})">Remover</button>
+                `;
+
+                lista.appendChild(item);
+            });
+        }
+
+        // Busca por título
+        function buscarLivro() {
+            let texto = document.getElementById("busca").value.toLowerCase();
+            let filtrados = acervo.filter(livro => livro.titulo.toLowerCase().includes(texto));
+
+            atualizarLista(filtrados);
+        }
+
+        // Inicializa a lista ao abrir a página
+        atualizarLista();
+    </script>
+
+</body>
+</html>
